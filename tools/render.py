@@ -28,6 +28,7 @@ def args():
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--shadow", type=float, default=0.5)
     ap.add_argument("--samples", type=int, default=0)
+    ap.add_argument("--max", type=int, default=0, help="render at most N frames then exit (3 = more remain)")
     return ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 
@@ -83,6 +84,9 @@ def main():
         jobs = jobs[a.worker * n // k:(a.worker + 1) * n // k]
     todo = [j for j in jobs if not os.path.exists(j[2])]
     print(f"{len(jobs)} jobs, {len(todo)} to render", flush=True)
+    more = False
+    if a.max and len(todo) > a.max:
+        todo, more = todo[:a.max], True
     t0 = time.time()
     for i, (cam, f, out) in enumerate(todo):
         os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -94,6 +98,8 @@ def main():
         if i % 10 == 0 or a.mode == "stills":
             el = time.time() - t0
             print(f"[{i + 1}/{len(todo)}] {os.path.relpath(out, build)}  {el / (i + 1):.1f}s/frame", flush=True)
+    if more:
+        sys.exit(3)
 
 
 if __name__ == "__main__":
