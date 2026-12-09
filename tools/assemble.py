@@ -312,6 +312,8 @@ def thumbnail(project, sid="s7b", at=0.4):
     nar = load(project, "narration")
     s = next(x for x in edit["shots"] if x["sid"] == sid)
     f = int(s["f0"] + at * (s["f1"] - s["f0"]))
+    real = [g for g in range(s["f0"], s["f1"] + 1) if os.path.exists(os.path.join(B, "frames", "long", sid, f"{g:05d}.png"))]
+    f = min(real, key=lambda g: abs(g - f))          # a real rendered frame (never an interpolated one)
     src = os.path.join(B, "frames", "long", sid, f"{f:05d}.png")
     lines = getattr(nar, "THUMB", ("KALE NASIL", "YAPILIRDI?", "5 YIL · BİNLERCE İŞÇİ"))
     st = [style("Big", "Montserrat ExtraBold", 150, 4, 0, outline=10, shadow=0, ml=80, color="&H0040D8FF"),
