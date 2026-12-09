@@ -206,7 +206,7 @@ def encode_long(project):
     flt.append(f"[cat]scale=1920:1080:flags=lanczos,unsharp=5:5:0.55:5:5:0.0,"
                f"ass={ass}:fontsdir={FONTS},format=yuv420p[vout]")
     dst = os.path.join(out, f"{project}_long_16x9.mp4")
-    run(["ffmpeg", "-y", "-loglevel", "error", "-stats"] + parts +
+    run(["ffmpeg", "-y", "-loglevel", "error"] + parts +
         ["-i", os.path.join(B, "audio", "mix_long.wav"), "-filter_complex", ";".join(flt),
          "-map", "[vout]", "-map", f"{n}:a", "-c:v", "libx264", "-preset", "slow", "-crf", "17",
          "-profile:v", "high", "-r", str(FPS), "-af", LOUD, "-ar", "48000", "-c:a", "aac", "-b:a", "192k",
@@ -231,7 +231,7 @@ def encode_reels(project):
     vf = (f"scale=1080:1920:flags=lanczos,unsharp=5:5:0.55:5:5:0.0,fade=t=out:st={d - 0.4:.3f}:d=0.4,"
           f"ass={ass}:fontsdir={FONTS},format=yuv420p")
     dst = os.path.join(out, f"{project}_reels_9x16.mp4")
-    run(["ffmpeg", "-y", "-loglevel", "error", "-stats", "-framerate", str(FPS), "-i", os.path.join(seq, "%05d.png"),
+    run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(seq, "%05d.png"),
          "-i", os.path.join(B, "audio", "mix_reels.wav"), "-vf", vf, "-map", "0:v", "-map", "1:a",
          "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-r", str(FPS),
          "-af", LOUD, "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", dst])
