@@ -4,6 +4,7 @@
     python tools/assemble.py long   # -> build/<project>/out/<project>_long_16x9.mp4 (+ .srt)
     python tools/assemble.py long --fill  # frames still missing after a progressive (--stride 2)
                                           # render pass are motion-interpolated -> *_long_16x9_interp.mp4
+    python tools/assemble.py fill [--shots s3b,s3c]  # pre-compute those fills while rendering
     python tools/assemble.py reels  # -> build/<project>/out/<project>_reels_9x16.mp4
 
 Long: scene-by-scene image sequences, 0.25 s dip-to-black between scenes,
@@ -181,43 +182,51 @@ def link_seq(dst, frames):
 def fill_missing(B, shot):
     """Motion-interpolate the frames of a shot that a progressive render pass left out.
 
-    Runs of real frames spaced 2 apart (f, f+2, f+4 ...) are fed to ffmpeg minterpolate
-    (motion-compensated, bidirectional) at 12 fps and resampled to 24 fps; the in-between
-    outputs become the missing odd frames.  Tested against fully rendered frames: ~29-33 dB
-    PSNR vs ~19-22 dB for plain frame blending.  Anything else missing (gaps > 1 frame)
-    repeats the nearest real frame.  Returns {frame: path} and counts."""
+    Consecutive real frames with the same gap g > 1 (e.g. f, f+2, f+4 ... from a --stride 2
+    pass, or f, f+4 ... from --stride 4) form a chain that ffmpeg minterpolate
+    (motion-compensated, bidirectional) resamples from 24/g fps to 24 fps; the in-between
+    outputs become the missing frames.  Tested against fully rendered frames at g=2:
+    ~29-33 dB PSNR vs ~19-22 dB for plain frame blending.  Frames outside any chain
+    (shot edges) repeat the nearest real frame.  Existing fills are reused.
+    Returns ({frame: path}, n_interpolated, n_repeated)."""
     sid, f0, f1 = shot["sid"], shot["f0"], shot["f1"]
     real_dir = os.path.join(B, "frames", "long", sid)
     fill_dir = os.path.join(B, "frames", "long_fill", sid); os.makedirs(fill_dir, exist_ok=True)
     rp = lambda f: os.path.join(real_dir, f"{f:05d}.png")
+    fp = lambda f, g: os.path.join(fill_dir, f"{f:05d}_g{g}.png")
     real = [f for f in range(f0, f1 + 1) if os.path.exists(rp(f))]
     if not real:
         sys.exit(f"shot {sid}: no rendered frames at all")
-    have = set(real)
-    chains, cur = [], [real[0]]
-    for f in real[1:]:
-        if f == cur[-1] + 2 and (f - 1) not in have:
-            cur.append(f)
-        else:
-            chains.append(cur); cur = [f]
-    chains.append(cur)
-    out, n_interp, n_dup = {}, 0, 0
-    for ch in chains:
-        if len(ch) < 2:
+    chains = []                      # (gap, [real frames])
+    for x, y in zip(real, real[1:]):
+        g = y - x
+        if g == 1:
             continue
-        tmp = os.path.join(B, "seq", "fill_tmp"); link_seq(tmp, [rp(f) for f in ch] + [rp(ch[-1])] * 2)
-        res = os.path.join(B, "seq", "fill_out")
-        if os.path.isdir(res):
-            shutil.rmtree(res)
-        os.makedirs(res)
-        run(["nice", "-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-framerate", "12", "-i", os.path.join(tmp, "%05d.png"),
-             "-vf", "minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none",
-             "-start_number", "0", os.path.join(res, "%05d.png")])
-        for k in range(len(ch) - 1):
-            f, src = ch[k] + 1, os.path.join(res, f"{2 * k + 1:05d}.png")
-            if os.path.exists(src):
-                dst = os.path.join(fill_dir, f"{f:05d}.png"); shutil.move(src, dst)
-                out[f] = dst; n_interp += 1
+        if chains and chains[-1][0] == g and chains[-1][1][-1] == x:
+            chains[-1][1].append(y)
+        else:
+            chains.append((g, [x, y]))
+    out, n_interp, n_dup = {}, 0, 0
+    for g, ch in chains:
+        targets = [(c + m, k * g + m) for k, c in enumerate(ch[:-1]) for m in range(1, g)]
+        if not all(os.path.exists(fp(f, g)) for f, _ in targets):
+            tmp = os.path.join(B, "seq", "fill_tmp"); link_seq(tmp, [rp(f) for f in ch] + [rp(ch[-1])] * 2)
+            res = os.path.join(B, "seq", "fill_out")
+            if os.path.isdir(res):
+                shutil.rmtree(res)
+            os.makedirs(res)
+            run(["nice", "-n", "10", "ffmpeg", "-y", "-loglevel", "error", "-framerate", f"{FPS / g:g}",
+                 "-i", os.path.join(tmp, "%05d.png"),
+                 "-vf", f"minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1:scd=none",
+                 "-start_number", "0", os.path.join(res, "%05d.png")])
+            for f, j in targets:
+                src = os.path.join(res, f"{j:05d}.png")
+                if os.path.exists(src):
+                    shutil.move(src, fp(f, g))
+        for f, _ in targets:
+            if os.path.exists(fp(f, g)):
+                out[f] = fp(f, g); n_interp += 1
+    have = set(real)
     for f in range(f0, f1 + 1):
         if f not in have and f not in out:
             near = min(real, key=lambda r: (abs(r - f), r))
@@ -323,11 +332,19 @@ def thumbnail(project, sid="s7b", at=0.4):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["plan", "long", "reels", "thumb"])
+    ap.add_argument("what", choices=["plan", "long", "reels", "thumb", "fill"])
+    ap.add_argument("--shots", default="")
     ap.add_argument("--project", default="medieval_castle")
     ap.add_argument("--fill", action="store_true", help="long: motion-interpolate frames a progressive pass skipped")
     a = ap.parse_args()
     if a.what == "long":
         encode_long(a.project, fill=a.fill)
+    elif a.what == "fill":
+        B = os.path.join(ROOT, "build", a.project)
+        want = set(x for x in a.shots.split(",") if x)
+        for sh in json.load(open(os.path.join(B, "edit.json")))["shots"]:
+            if not want or sh["sid"] in want:
+                _, ni, nd = fill_missing(B, sh)
+                print(f"{sh['sid']}: {ni} interpolated, {nd} repeated", flush=True)
     else:
         {"plan": plan, "reels": encode_reels, "thumb": thumbnail}[a.what](a.project)
