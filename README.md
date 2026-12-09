@@ -28,6 +28,20 @@ tools/render_all.sh $P 2 preview                         # 5) tüm kareler (Reel
 python3 tools/cuesheet.py                                # 8) docs/$P/ senaryo, ses cue listesi, çekim listesi
 ```
 
+**Hızlı teslim (aşamalı render):** CPU'da uzun video saatler sürer. Önce her 2. (veya 4.) kare
+render edilip aradakiler hareket telafili ara kare kestirimiyle doldurulabilir, kalan kareler
+sonra gerçek render ile tamamlanır (var olan kareler hiçbir zaman yeniden render edilmez):
+
+```bash
+HCS_RENDER_ARGS="--stride 2 --phase 0" tools/render_all.sh $P 2 preview long   # çift kareler
+~/bvenv/bin/python tools/assemble.py long --fill        # -> *_long_16x9_interp.mp4 (eksikler doldurulur)
+tools/render_all.sh $P 2 preview long                    # kalan tüm kareler -> assemble.py long
+```
+
+Not: 2 işlem önerilir. Ağır sahnelerde her Blender işlemi ~4,2 GB bellek kullanır; 3 işlem
+bellek sınırını aşıp yeniden başlatılır ve hız kazandırmaz. `HCS_DEADLINE` (epoch saniye)
+verilirse o saatten sonra yeni parça başlatılmaz.
+
 `.blend` dosyasını Blender arayüzünde açıp doğrudan da render alabilirsiniz (zaman çizelgesindeki
 `long:<çekim>` işaretçileri kameraları otomatik değiştirir).
 
