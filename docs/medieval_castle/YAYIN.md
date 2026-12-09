@@ -4,13 +4,13 @@
 
 **Başlık önerileri**
 
-- Ortaçağ'da Bir Kale Sıfırdan Nasıl İnşa Edilirdi? | 3D Belgesel
+- Orta Çağ'da Bir Kale Sıfırdan Nasıl İnşa Edilirdi? | 3D Belgesel
 - Bir Taş Kalenin 5 Yıllık İnşası 3 Dakikada
-- Ortaçağ'da Kale İnşaatında Çalışsaydın Ne Yapardın?
+- Orta Çağ'da Kale İnşaatında Çalışsaydın Ne Yapardın?
 
 **Açıklama**
 
-13. yüzyılın sonunda boş bir tepede bir taş kale nasıl yükselirdi? Temel kazısından taş ocağına, tekerlekli vinçlerden iskelelere ve iç avludaki yapılara kadar bir Ortaçağ kalesinin inşasını adım adım izleyin.
+13. yüzyılın sonunda boş bir tepede bir taş kale nasıl yükselirdi? Temel kazısından taş ocağına, tekerlekli vinçlerden iskelelere ve iç avludaki yapılara kadar bir Orta Çağ kalesinin inşasını adım adım izleyin.
 
 Bölümler:
 00:00 İnşaat Alanı
@@ -29,6 +29,6 @@ Altyazı dosyası: `build/medieval_castle/out/medieval_castle_long_tr.srt` (YouT
 
 ## Reels / Shorts
 
-Ortaçağda bir kale sıfırdan nasıl yapılırdı? 🏰 Temelden sancaklara 5 yıllık inşaat 30 saniyede. Sen olsan hangi işi yapardın? 👇
+Orta Çağ'da bir kale sıfırdan nasıl yapılırdı? 🏰 Temelden sancaklara 5 yıllık inşaat 30 saniyede. Sen olsan hangi işi yapardın? 👇
 
 #ortaçağ #kale #tarih #reels #shorts #3d

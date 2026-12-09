@@ -47,7 +47,7 @@ def main():
     S = ["# Ses Cue Listesi (müzik · ortam · efekt)", "",
          "Tüm müzik ve sesler `tools/audio.py` ile sentezlenir (örnek/kayıt kullanılmaz, lisans gerektirmez).",
          "Anlatım sırasında müzik ~6 dB, ortam ~3.5 dB kısılır (ducking). Son kodlamada -14 LUFS'a normalize edilir.", "",
-         "## Müzik (D Dorian, ortaçağ modal: drone, arp/lavta, viella, def)", "",
+         "## Müzik (D Dorian, Orta Çağ modal: drone, arp/lavta, viella, def)", "",
          "| Sahne | Başlangıç | Bitiş | Tempo | Yoğunluk | Akorlar |", "|---|---|---|---|---|---|"]
     for m in cues["music"]:
         S.append(f"| {m['scene']} | {tc(m['start'])} | {tc(m['end'])} | {m['bpm']} | {m['intensity']:.2f} | {' '.join(m['chords'])} |")
@@ -72,12 +72,12 @@ def main():
     # YouTube / Instagram metadata: chapters come from the scene starts
     Y = ["# Yayın Metinleri", "", "## YouTube (uzun video)", "",
          "**Başlık önerileri**", "",
-         "- Ortaçağ'da Bir Kale Sıfırdan Nasıl İnşa Edilirdi? | 3D Belgesel",
+         "- Orta Çağ'da Bir Kale Sıfırdan Nasıl İnşa Edilirdi? | 3D Belgesel",
          "- Bir Taş Kalenin 5 Yıllık İnşası 3 Dakikada",
-         "- Ortaçağ'da Kale İnşaatında Çalışsaydın Ne Yapardın?", "",
+         "- Orta Çağ'da Kale İnşaatında Çalışsaydın Ne Yapardın?", "",
          "**Açıklama**", "",
          "13. yüzyılın sonunda boş bir tepede bir taş kale nasıl yükselirdi? Temel kazısından taş ocağına, "
-         "tekerlekli vinçlerden iskelelere ve iç avludaki yapılara kadar bir Ortaçağ kalesinin inşasını adım adım izleyin.",
+         "tekerlekli vinçlerden iskelelere ve iç avludaki yapılara kadar bir Orta Çağ kalesinin inşasını adım adım izleyin.",
          "", "Bölümler:"]
     for i, sc in enumerate(tim["long"]):
         f0, _ = edit["scenes"][sc["scene"]]
@@ -87,7 +87,7 @@ def main():
           "", "#ortaçağ #kale #tarih #belgesel #3danimasyon", "",
           "Altyazı dosyası: `build/" + a.project + "/out/" + a.project + "_long_tr.srt` (YouTube > Altyazılar > Dosya yükle).", "",
           "## Reels / Shorts", "",
-          "Ortaçağda bir kale sıfırdan nasıl yapılırdı? 🏰 Temelden sancaklara 5 yıllık inşaat 30 saniyede. "
+          "Orta Çağ'da bir kale sıfırdan nasıl yapılırdı? 🏰 Temelden sancaklara 5 yıllık inşaat 30 saniyede. "
           "Sen olsan hangi işi yapardın? 👇", "", "#ortaçağ #kale #tarih #reels #shorts #3d"]
     open(os.path.join(D, "YAYIN.md"), "w").write("\n".join(Y) + "\n")
     print("wrote", D)

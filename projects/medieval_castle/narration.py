@@ -57,7 +57,7 @@ LONG = [
 ]
 
 REELS = [
-    ("Ortaçağda bir kale sıfırdan nasıl yapılırdı?", 0.3),
+    ("Orta Çağ'da bir kale sıfırdan nasıl yapılırdı?", 0.3),
     ("Önce usta mimar, kazık ve iplerle planı toprağa çizer.", 0.2),
     ("İşçiler temel hendeklerini kazar, iri taşlar ve kireç harcıyla doldurur.", 0.2),
     ("Taşlar ocaktan kesilip şantiyeye taşınır.", 0.2),
@@ -71,7 +71,7 @@ REELS = [
 # Reels edit: which shots illustrate each REELS line (one or two shots per line)
 REELS_SHOTS = [("s1a",), ("s2a",), ("s2b",), ("s3a", "s3b"), ("s4a",), ("s4b",), ("s5a", "s5b"),
                ("s6a", "s6b"), ("s7b",)]
-REELS_HOOK = "ORTAÇAĞDA BİR KALE\nNASIL YAPILIRDI?"
+REELS_HOOK = "ORTA ÇAĞ'DA BİR KALE\nNASIL YAPILIRDI?"
 REELS_END = "Sen olsan hangi işi yapardın?\nYorumlara yaz!"
-TITLE = ("BİR ORTAÇAĞ KALESİ", "Sıfırdan Nasıl İnşa Edildi?")
+TITLE = ("BİR ORTA ÇAĞ KALESİ", "Sıfırdan Nasıl İnşa Edildi?")
 END_CARD = "Sen olsaydın hangi işi yapardın?"

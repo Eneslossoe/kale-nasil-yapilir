@@ -53,7 +53,7 @@ Zaman kodları videodaki konumdur (dakika:saniye). Ses: Piper TTS, `fahrettin` s
 
 ## Reels
 
-- `00:00.40` Ortaçağda bir kale sıfırdan nasıl yapılırdı?
+- `00:00.40` Orta Çağ'da bir kale sıfırdan nasıl yapılırdı?
 - `00:02.97` Önce usta mimar, kazık ve iplerle planı toprağa çizer.
 - `00:06.29` İşçiler temel hendeklerini kazar, iri taşlar ve kireç harcıyla doldurur.
 - `00:10.29` Taşlar ocaktan kesilip şantiyeye taşınır.

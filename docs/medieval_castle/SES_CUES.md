@@ -3,7 +3,7 @@
 Tüm müzik ve sesler `tools/audio.py` ile sentezlenir (örnek/kayıt kullanılmaz, lisans gerektirmez).
 Anlatım sırasında müzik ~6 dB, ortam ~3.5 dB kısılır (ducking). Son kodlamada -14 LUFS'a normalize edilir.
 
-## Müzik (D Dorian, ortaçağ modal: drone, arp/lavta, viella, def)
+## Müzik (D Dorian, Orta Çağ modal: drone, arp/lavta, viella, def)
 
 | Sahne | Başlangıç | Bitiş | Tempo | Yoğunluk | Akorlar |
 |---|---|---|---|---|---|
