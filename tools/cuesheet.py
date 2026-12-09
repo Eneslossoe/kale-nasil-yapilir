@@ -69,6 +69,27 @@ def main():
         C.append(f"| {s['sid']} | {s['scene']} | {s['f0']}–{s['f1']} | {(s['f1'] - s['f0'] + 1) / fps:.1f} sn | "
                  f"{s['cams']['long']} | {s['cams'].get('reels') or '—'} | {rr} |")
     open(os.path.join(D, "CEKIMLER.md"), "w").write("\n".join(C) + "\n")
+    # YouTube / Instagram metadata: chapters come from the scene starts
+    Y = ["# Yayın Metinleri", "", "## YouTube (uzun video)", "",
+         "**Başlık önerileri**", "",
+         "- Ortaçağ'da Bir Kale Sıfırdan Nasıl İnşa Edilirdi? | 3D Belgesel",
+         "- Bir Taş Kalenin 5 Yıllık İnşası 3 Dakikada",
+         "- Ortaçağ'da Kale İnşaatında Çalışsaydın Ne Yapardın?", "",
+         "**Açıklama**", "",
+         "13. yüzyılın sonunda boş bir tepede bir taş kale nasıl yükselirdi? Temel kazısından taş ocağına, "
+         "tekerlekli vinçlerden iskelelere ve iç avludaki yapılara kadar bir Ortaçağ kalesinin inşasını adım adım izleyin.",
+         "", "Bölümler:"]
+    for i, sc in enumerate(tim["long"]):
+        f0, _ = edit["scenes"][sc["scene"]]
+        t = int((f0 - 1) / fps)
+        Y.append(f"{t // 60:02d}:{t % 60:02d} {sc['title']}")
+    Y += ["", "Temsili 3D canlandırmadır; mimari ve teknikler 13. yy Edward kaleleri (Harlech, Conwy, Beaumaris) örnek alınarak hazırlanmıştır.",
+          "", "#ortaçağ #kale #tarih #belgesel #3danimasyon", "",
+          "Altyazı dosyası: `build/" + a.project + "/out/" + a.project + "_long_tr.srt` (YouTube > Altyazılar > Dosya yükle).", "",
+          "## Reels / Shorts", "",
+          "Ortaçağda bir kale sıfırdan nasıl yapılırdı? 🏰 Temelden sancaklara 5 yıllık inşaat 30 saniyede. "
+          "Sen olsan hangi işi yapardın? 👇", "", "#ortaçağ #kale #tarih #reels #shorts #3d"]
+    open(os.path.join(D, "YAYIN.md"), "w").write("\n".join(Y) + "\n")
     print("wrote", D)
 
 

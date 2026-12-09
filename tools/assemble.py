@@ -32,6 +32,12 @@ def ts_srt(t):
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
+def tr_upper(s):
+    """Turkish-aware upper case (i -> İ, ı -> I). Cinzel is a capitals-only face,
+    so lower-case Turkish i would otherwise render as a dotless capital."""
+    return s.replace("i", "İ").replace("ı", "I").upper()
+
+
 def wrap(text, width):
     words, lines, cur = text.split(), [], ""
     for w in words:
@@ -123,16 +129,16 @@ def long_ass(project, edit, tim, path):
           style("End", "Cinzel", 64, 5, 0, outline=0, shadow=3, spacing=2, bold=1)]
     L = [ASS_HEAD.format(w=1920, h=1080, styles="\n".join(st))]
     t1, t2 = nar.TITLE
-    L.append(ev(0.6, 4.5, "Title", r"{\fad(700,600)\pos(960,470)}" + t1))
-    L.append(ev(1.1, 4.5, "Sub", r"{\fad(700,600)\pos(960,580)}" + t2))
+    L.append(ev(0.6, 4.5, "Title", r"{\fad(700,600)\pos(960,470)}" + tr_upper(t1)))
+    L.append(ev(1.1, 4.5, "Sub", r"{\fad(700,600)\pos(960,580)}" + tr_upper(t2)))
     L.append(ev(0.6, 8.0, "Note", r"{\fad(500,500)}Temsili 3D canlandırma"))
     for i, sc in enumerate(tim["long"]):
         f0, _ = edit["scenes"][sc["scene"]]
         t = (f0 - 1) / FPS + (4.8 if i == 0 else 0.45)
-        L.append(ev(t, t + 3.6, "Kicker", r"{\fad(400,500)}" + f"BÖLÜM {i + 1}"))
-        L.append(ev(t + 0.1, t + 3.6, "Label", r"{\fad(400,500)}" + sc["title"]))
+        L.append(ev(t, t + 3.6, "Kicker", r"{\fad(400,500)\an1\pos(92,948)}" + f"BÖLÜM {i + 1}"))
+        L.append(ev(t + 0.1, t + 3.6, "Label", r"{\fad(400,500)\an1\pos(90,1010)}" + tr_upper(sc["title"])))
     end = edit["frame_end"] / FPS
-    L.append(ev(end - 3.4, end - 0.3, "End", r"{\fad(600,500)\pos(960,540)}" + nar.END_CARD))
+    L.append(ev(end - 3.4, end - 0.3, "End", r"{\fad(600,500)\pos(960,540)}" + tr_upper(nar.END_CARD)))
     open(path, "w").write("\n".join(L) + "\n")
 
 
@@ -144,9 +150,9 @@ def reels_ass(project, re_, path):
     L = [ASS_HEAD.format(w=1080, h=1920, styles="\n".join(st))]
     L.append(ev(0.0, 2.6, "Hook", r"{\fad(0,250)}" + nar.REELS_HOOK.replace("\n", r"\N")))
     for c in re_["captions"][1:]:
-        L.append(ev(c["start"], c["end"], "Cap", r"{\fad(80,80)}" + r"\N".join(wrap(c["text"], 24))))
+        L.append(ev(c["start"], c["end"], "Cap", r"{\fad(80,80)}" + r"\N".join(wrap(c["text"], 26))))
     d = re_["duration"]
-    L.append(ev(d - 2.4, d, "End", r"{\fad(250,0)\pos(540,900)}" + nar.REELS_END.replace("\n", r"\N")))
+    L.append(ev(max(d - 2.4, re_["captions"][-1]["end"] + 0.05), d, "End", r"{\fad(250,0)\pos(540,900)}" + nar.REELS_END.replace("\n", r"\N")))
     open(path, "w").write("\n".join(L) + "\n")
 
 
@@ -232,9 +238,34 @@ def encode_reels(project):
     print("->", dst)
 
 
+def thumbnail(project, sid="s7b", at=0.4):
+    """YouTube thumbnail (1280x720 JPG) from a finished long frame + bold title."""
+    B = os.path.join(ROOT, "build", project)
+    edit = json.load(open(os.path.join(B, "edit.json")))
+    nar = load(project, "narration")
+    s = next(x for x in edit["shots"] if x["sid"] == sid)
+    f = int(s["f0"] + at * (s["f1"] - s["f0"]))
+    src = os.path.join(B, "frames", "long", sid, f"{f:05d}.png")
+    lines = getattr(nar, "THUMB", ("KALE NASIL", "YAPILIRDI?", "5 YIL · BİNLERCE İŞÇİ"))
+    st = [style("Big", "Montserrat ExtraBold", 150, 4, 0, outline=10, shadow=0, ml=80, color="&H0040D8FF"),
+          style("Big2", "Montserrat ExtraBold", 150, 4, 0, outline=10, shadow=0, ml=80),
+          style("Small", "Montserrat ExtraBold", 54, 4, 0, outline=6, shadow=0, ml=86)]
+    L = [ASS_HEAD.format(w=1920, h=1080, styles="\n".join(st)),
+         ev(0, 5, "Big", r"{\an4\pos(80,330)}" + lines[0]),
+         ev(0, 5, "Big2", r"{\an4\pos(80,500)}" + lines[1]),
+         ev(0, 5, "Small", r"{\an4\pos(88,650)}" + lines[2])]
+    ass = os.path.join(B, "thumb.ass"); open(ass, "w").write("\n".join(L) + "\n")
+    out = os.path.join(B, "out"); os.makedirs(out, exist_ok=True)
+    dst = os.path.join(out, f"{project}_thumbnail.jpg")
+    run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf",
+         f"scale=1920:1080:flags=lanczos,eq=contrast=1.08:saturation=1.15,unsharp=5:5:0.6,"
+         f"ass={ass}:fontsdir={FONTS},scale=1280:720:flags=lanczos", "-frames:v", "1", "-q:v", "2", dst])
+    print("->", dst)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["plan", "long", "reels"])
+    ap.add_argument("what", choices=["plan", "long", "reels", "thumb"])
     ap.add_argument("--project", default="medieval_castle")
     a = ap.parse_args()
-    {"plan": plan, "long": encode_long, "reels": encode_reels}[a.what](a.project)
+    {"plan": plan, "long": encode_long, "reels": encode_reels, "thumb": thumbnail}[a.what](a.project)
