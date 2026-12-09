@@ -21,6 +21,8 @@ Bölümler:
 01:53 İç Avlu ve Yaşam Alanları
 02:18 Kale Tamamlandı
 
+Sen olsaydın bu inşaatta hangi işi yapardın? Taş ustası mı, marangoz mu, yoksa vinç tekerleğini çeviren işçi mi? Yorumlarda yaz! 👇
+
 Temsili 3D canlandırmadır; mimari ve teknikler 13. yy Edward kaleleri (Harlech, Conwy, Beaumaris) örnek alınarak hazırlanmıştır.
 
 #ortaçağ #kale #tarih #belgesel #3danimasyon

@@ -83,7 +83,9 @@ def main():
         f0, _ = edit["scenes"][sc["scene"]]
         t = int((f0 - 1) / fps)
         Y.append(f"{t // 60:02d}:{t % 60:02d} {sc['title']}")
-    Y += ["", "Temsili 3D canlandırmadır; mimari ve teknikler 13. yy Edward kaleleri (Harlech, Conwy, Beaumaris) örnek alınarak hazırlanmıştır.",
+    Y += ["", "Sen olsaydın bu inşaatta hangi işi yapardın? Taş ustası mı, marangoz mu, yoksa vinç tekerleğini "
+          "çeviren işçi mi? Yorumlarda yaz! 👇",
+          "", "Temsili 3D canlandırmadır; mimari ve teknikler 13. yy Edward kaleleri (Harlech, Conwy, Beaumaris) örnek alınarak hazırlanmıştır.",
           "", "#ortaçağ #kale #tarih #belgesel #3danimasyon", "",
           "Altyazı dosyası: `build/" + a.project + "/out/" + a.project + "_long_tr.srt` (YouTube > Altyazılar > Dosya yükle).", "",
           "## Reels / Shorts", "",
