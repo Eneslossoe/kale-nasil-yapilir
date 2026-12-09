@@ -29,6 +29,9 @@ def args():
     ap.add_argument("--shadow", type=float, default=0.5)
     ap.add_argument("--samples", type=int, default=0)
     ap.add_argument("--max", type=int, default=0, help="render at most N frames then exit (3 = more remain)")
+    ap.add_argument("--stride", type=int, default=1, help="frames mode: only frames with f %% stride == phase")
+    ap.add_argument("--phase", type=int, default=0)
+    ap.add_argument("--persistent", type=int, default=1, help="keep render data between frames (~10%% faster)")
     return ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
 
 
@@ -52,6 +55,7 @@ def main():
     sc.eevee.shadow_resolution_scale = a.shadow
     if a.samples:
         sc.eevee.taa_render_samples = a.samples
+    sc.render.use_persistent_data = bool(a.persistent)
     kind = "reels" if a.fmt.startswith("reels") else "long"
     want = set(x for x in a.shots.split(",") if x)
     shots = [s for s in edit["shots"] if (not want or s["sid"] in want) and s["cams"].get(kind)]
@@ -79,9 +83,11 @@ def main():
             for f in shot_frames(s, a.fmt):
                 jobs.append((cam, f, os.path.join(build, "frames", a.fmt, s["sid"], f"{f:05d}.png")))
     if a.mode == "frames":
-        # contiguous blocks per worker keep consecutive frames together (persistent data reuse)
-        n = len(jobs); k = a.workers
-        jobs = jobs[a.worker * n // k:(a.worker + 1) * n // k]
+        # optional progressive pass (e.g. --stride 2 --phase 0 renders even frames first)
+        jobs = [j for j in jobs if j[1] % a.stride == a.phase]
+        # interleaved split: balanced however the missing frames are distributed, and
+        # stable across the chunked restarts of tools/render_all.sh
+        jobs = jobs[a.worker::a.workers]
     todo = [j for j in jobs if not os.path.exists(j[2])]
     print(f"{len(jobs)} jobs, {len(todo)} to render", flush=True)
     more = False
